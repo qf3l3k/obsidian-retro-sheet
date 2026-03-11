@@ -1,90 +1,124 @@
-# Obsidian Sample Plugin
+# Retro Sheet
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Retro Sheet adds a retro spreadsheet document type to Obsidian with a DOS-inspired interface, keyboard-first editing, and lightweight formulas.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+It is designed for people who want quick tabular notes inside the vault without leaving Obsidian, while keeping the look and feel of classic Lotus 1-2-3 and Quattro Pro interfaces.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+## Features
 
-## First time developing plugins?
+- Open `.rsheet` files in a custom spreadsheet view
+- Create new sheets from the command palette or ribbon
+- Use keyboard-first navigation and data entry
+- Store sheet data locally in the vault as JSON
+- Evaluate simple formulas such as `=A1`, `=A1+B2`, `=1+2`, and `=A1+2`
+- Adjust sheet-wide column width from the **Worksheet** menu
+- Choose from multiple retro themes: Green, Amber, VGA Blue, Quattro Pro, and Mono
+- Use a clickable DOS-style menu bar for common sheet actions
 
-Quick starting guide for new plugin devs:
+## How it works
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+Retro Sheet uses a custom file extension: `.rsheet`.
 
-## Releasing new releases
+Each sheet is stored as plain JSON in your vault. The plugin does not use any external service and does not send your sheet data anywhere.
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+## Install
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+### From the community plugins browser
 
-## Adding your plugin to the community plugin list
+1. Open **Settings → Community plugins**.
+2. Disable **Restricted mode** if needed.
+3. Select **Browse** and search for **Retro Sheet**.
+4. Install the plugin and enable it.
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### Manual install
 
-## How to use
+1. Download `manifest.json`, `main.js`, and `styles.css` from the release.
+2. Create this folder in your vault: `.obsidian/plugins/retro-sheet/`
+3. Copy the three files into that folder.
+4. Reload Obsidian and enable **Retro Sheet** in **Settings → Community plugins**.
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+## Usage
 
-## Manually installing the plugin
+### Create a sheet
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+Use one of these entry points:
 
-## Improve code quality with eslint
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+- Command palette: **Retro Sheet: New sheet**
+- Ribbon icon: table icon in the left sidebar
 
-## Funding URL
+Then open the created `.rsheet` file to work in the spreadsheet view.
 
-You can include funding URLs where people who use your plugin can financially support it.
+### Edit data
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+- Arrow keys move the active cell
+- Typing starts editing immediately
+- `Enter` commits and moves down
+- `Tab` commits and moves right
+- `Shift+Tab` commits and moves left
+- `Esc` cancels editing
+- `Ctrl+S` or `Cmd+S` saves immediately
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+### Use menus
+
+The top menu bar is clickable and currently includes actions for:
+
+- Creating a new sheet
+- Saving now
+- Resetting a sheet to blank
+- Inserting and deleting rows
+- Inserting and deleting columns
+- Adjusting column width
+- Clearing the active cell
+
+## Formulas
+
+Retro Sheet currently supports a small formula set:
+
+- `=A1`
+- `=A1+B2`
+- `=1+2`
+- `=A1+2`
+
+Invalid formulas display `#ERR`.
+Circular references display `#CYCLE`.
+
+## Settings
+
+Plugin settings currently include:
+
+- Default rows for new sheets
+- Default columns for new sheets
+- Default column width for new sheets
+- Theme
+- Monospace font override
+
+Sheet-specific layout such as column width is stored inside the `.rsheet` file.
+
+## Privacy and security
+
+- All sheet data stays local in your vault
+- No network access is required for core functionality
+- No telemetry or analytics are included
+- No external code is downloaded or executed
+
+## Compatibility
+
+- Minimum Obsidian version: `1.8.3`
+- Desktop and mobile compatible in manifest
+
+## Development
+
+```bash
+npm install
+npm run dev
 ```
 
-If you have multiple URLs, you can also do:
+Production build:
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+```bash
+npm run build
 ```
 
-## API Documentation
+## Release notes
 
-See https://docs.obsidian.md
+See [CHANGELOG.md](./CHANGELOG.md).

@@ -1,8 +1,338 @@
-/*
+.retro-sheet-view {
+	height: 100%;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.retro-sheet {
+	--rs-bg: #000000;
+	--rs-fg: #c8c8c8;
+	--rs-grid: #1f1f1f;
+	--rs-active-bg: #00a8a8;
+	--rs-active-fg: #000000;
+	--rs-panel: #000000;
+	--rs-error: #ff7070;
+	--rs-blue: #0037da;
+	--rs-cyan: #00b7b7;
+	--rs-header-fg: #ffffff;
+	background: var(--rs-bg);
+	color: var(--rs-fg);
+	height: 100%;
+	padding: 0;
+	box-sizing: border-box;
+}
 
-If your plugin does not need CSS, delete this file.
+.retro-sheet-root {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	gap: 0;
+	outline: none;
+}
 
-*/
+.retro-sheet-font-override,
+.retro-sheet-font-override input,
+.retro-sheet-font-override button,
+.retro-sheet-font-override table {
+	font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+
+.retro-sheet.theme-green {
+	--rs-bg: #000000;
+	--rs-fg: #67ff67;
+	--rs-grid: #0d240d;
+	--rs-active-bg: #67ff67;
+	--rs-active-fg: #000000;
+	--rs-panel: #000000;
+	--rs-blue: #0037da;
+	--rs-cyan: #00b7b7;
+}
+
+.retro-sheet.theme-amber {
+	--rs-bg: #000000;
+	--rs-fg: #ffbf52;
+	--rs-grid: #2e1d00;
+	--rs-active-bg: #ffbf52;
+	--rs-active-fg: #000000;
+	--rs-panel: #000000;
+	--rs-blue: #7a5624;
+	--rs-cyan: #d98c00;
+}
+
+.retro-sheet.theme-vga-blue {
+	--rs-bg: #000000;
+	--rs-fg: #b3d6ff;
+	--rs-grid: #00154d;
+	--rs-active-bg: #b3d6ff;
+	--rs-active-fg: #000000;
+	--rs-panel: #000000;
+	--rs-blue: #003399;
+	--rs-cyan: #00b7ff;
+}
+
+.retro-sheet.theme-quattro-pro {
+	--rs-bg: #00043a;
+	--rs-fg: #d6f3ff;
+	--rs-grid: #001b70;
+	--rs-active-bg: #00d7d7;
+	--rs-active-fg: #00113a;
+	--rs-panel: #00043a;
+	--rs-blue: #0030b8;
+	--rs-cyan: #00d7d7;
+	--rs-header-fg: #ffffff;
+	--rs-error: #ff8a7a;
+}
+
+.retro-sheet.theme-mono {
+	--rs-bg: #000000;
+	--rs-fg: #e9e9e9;
+	--rs-grid: #252525;
+	--rs-active-bg: #e9e9e9;
+	--rs-active-fg: #000000;
+	--rs-panel: #000000;
+	--rs-blue: #4d4d4d;
+	--rs-cyan: #9a9a9a;
+}
+
+.retro-sheet-titlebar,
+.retro-sheet-menubar,
+.retro-sheet-actionbar,
+.retro-sheet-editor-bar,
+.retro-sheet-status {
+	padding: 2px 6px;
+	line-height: 1.2;
+	font-size: 12px;
+}
+
+.retro-sheet-titlebar {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 12px;
+	background: var(--rs-cyan);
+	color: #000000;
+}
+
+.retro-sheet-titlebar-left,
+.retro-sheet-titlebar-right {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.retro-sheet-menubar,
+.retro-sheet-actionbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	background: var(--rs-bg);
+	color: var(--rs-header-fg);
+	text-transform: none;
+}
+
+.retro-sheet-menuitem {
+	all: unset;
+	display: inline-block;
+	padding: 0 1px;
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+	line-height: inherit;
+	line-height: inherit;
+	cursor: pointer;
+}
+
+.retro-sheet-menuitem:focus-visible {
+	outline: none;
+}
+
+.retro-sheet-menuitem.is-open {
+	background: #ffffff;
+	color: #000000;
+}
+
+.menu.retro-sheet-dropdown {
+	border: 1px solid var(--rs-cyan);
+	border-radius: 0;
+	padding: 1px;
+	background: #000000;
+	box-shadow: none;
+	font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+
+.menu.retro-sheet-dropdown .menu-item {
+	border-radius: 0;
+	margin: 0;
+	padding: 2px 8px;
+	background: #000000;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 12px;
+}
+
+.menu.retro-sheet-dropdown .menu-item:hover,
+.menu.retro-sheet-dropdown .menu-item.selected {
+	background: #00b7b7;
+	color: #000000;
+}
+
+.menu.retro-sheet-dropdown .menu-item-icon,
+.menu.retro-sheet-dropdown .menu-item-submenu-chevron,
+.menu.retro-sheet-dropdown .menu-separator {
+	display: none;
+}
+
+.menu.retro-sheet-dropdown .menu-item-title {
+	font-family: inherit;
+}
+
+.retro-sheet-editor-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 0;
+	border-top: 1px solid var(--rs-grid);
+	border-bottom: 1px solid var(--rs-grid);
+	background: var(--rs-panel);
+}
+
+.retro-sheet-editor-label {
+	font-weight: 700;
+	color: var(--rs-cyan);
+}
+
+.retro-sheet-editor-address {
+	min-width: 28px;
+	color: var(--rs-header-fg);
+}
+
+.retro-sheet-editor-input {
+	flex: 1;
+	border: 0;
+	background: var(--rs-bg);
+	color: var(--rs-fg);
+	padding: 0;
+	box-shadow: none;
+}
+
+.retro-sheet-grid-wrapper {
+	flex: 1;
+	overflow: auto;
+	border: 0;
+}
+
+.retro-sheet-grid {
+	--rs-col-width: 88px;
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	table-layout: fixed;
+}
+
+.retro-sheet-grid th,
+.retro-sheet-grid td {
+	border: 0;
+	padding: 0 4px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 20px;
+}
+
+.retro-sheet-grid th {
+	background: var(--rs-blue);
+	color: var(--rs-header-fg);
+	font-weight: 400;
+	text-align: center;
+}
+
+.retro-sheet-grid thead th:not(.retro-sheet-corner) {
+	width: var(--rs-col-width);
+	min-width: var(--rs-col-width);
+	max-width: var(--rs-col-width);
+}
+
+.retro-sheet-corner {
+	width: 40px;
+}
+
+.retro-sheet-grid tbody th {
+	width: 40px;
+	background: var(--rs-bg);
+	color: var(--rs-cyan);
+}
+
+.retro-sheet-cell {
+	cursor: default;
+	background: var(--rs-bg);
+	color: var(--rs-fg);
+	text-align: right;
+	width: var(--rs-col-width);
+	min-width: var(--rs-col-width);
+	max-width: var(--rs-col-width);
+}
+
+.retro-sheet-cell.is-text {
+	text-align: left;
+}
+
+.retro-sheet-cell.is-active {
+	background: var(--rs-active-bg);
+	color: var(--rs-active-fg);
+	outline: none;
+}
+
+.retro-sheet-cell.is-editing {
+	box-shadow: inset 0 0 0 1px var(--rs-header-fg);
+}
+
+.retro-sheet-status {
+	display: grid;
+	grid-template-columns: auto auto auto 1fr auto;
+	gap: 12px;
+	align-items: center;
+	border-top: 1px solid var(--rs-grid);
+	background: var(--rs-blue);
+	color: var(--rs-header-fg);
+	font-size: 12px;
+}
+
+.retro-sheet-error {
+	padding: 12px;
+	border: 1px solid var(--rs-error);
+	background: var(--rs-panel);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.retro-sheet-error-title {
+	font-weight: 700;
+	color: var(--rs-error);
+}
+
+.retro-sheet-error-details {
+	white-space: pre-wrap;
+}
+
+.retro-sheet-button {
+	align-self: flex-start;
+	padding: 4px 8px;
+	border: 1px solid var(--rs-grid);
+	background: var(--rs-bg);
+	color: var(--rs-fg);
+}
+
+.retro-sheet-empty {
+	padding: 12px;
+	border-top: 1px solid var(--rs-grid);
+	background: var(--rs-panel);
+}
+
+@media (max-width: 800px) {
+	.retro-sheet-status {
+		grid-template-columns: 1fr;
+		gap: 6px;
+	}
+
+	.retro-sheet-titlebar {
+		grid-template-columns: 1fr;
+	}
+}

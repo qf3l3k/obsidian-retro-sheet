@@ -1,99 +1,119 @@
-import {App, Editor, MarkdownView, Modal, Notice, Plugin} from 'obsidian';
-import {DEFAULT_SETTINGS, MyPluginSettings, SampleSettingTab} from "./settings";
+import { Notice, Plugin, TAbstractFile, TFile, WorkspaceLeaf } from "obsidian";
+import { createBlankRetroSheet, serializeRetroSheet } from "./model";
+import { RetroSheetSettingTab, DEFAULT_SETTINGS, RetroSheetSettings } from "./settings";
+import { RetroSheetView } from "./retroSheetView";
 
-// Remember to rename these classes and interfaces!
+export const RETRO_SHEET_VIEW_TYPE = "retro-sheet-view";
+const RETRO_SHEET_EXTENSION = "rsheet";
 
-export default class MyPlugin extends Plugin {
-	settings: MyPluginSettings;
+export default class RetroSheetPlugin extends Plugin {
+	settings: RetroSheetSettings;
+	private views = new Set<RetroSheetView>();
 
-	async onload() {
+	async onload(): Promise<void> {
 		await this.loadSettings();
 
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
+		this.registerView(RETRO_SHEET_VIEW_TYPE, (leaf) => new RetroSheetView(leaf, this));
+		this.registerExtensions([RETRO_SHEET_EXTENSION], RETRO_SHEET_VIEW_TYPE);
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
-
-		// This adds a simple command that can be triggered anywhere
 		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
+			id: "new-retro-sheet",
+			name: "Retro Sheet: New sheet",
 			callback: () => {
-				new SampleModal(this.app).open();
-			}
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (editor: Editor, view: MarkdownView) => {
-				editor.replaceSelection('Sample editor command');
-			}
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView = this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			}
+				void this.createAndOpenSheet();
+			},
 		});
 
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(document, 'click', (evt: MouseEvent) => {
-			new Notice("Click");
+		this.addRibbonIcon("table", "New Retro Sheet", () => {
+			void this.createAndOpenSheet();
 		});
 
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000));
+		this.addSettingTab(new RetroSheetSettingTab(this.app, this));
 
+		this.registerEvent(this.app.vault.on("modify", (file) => {
+			void this.forwardModify(file);
+		}));
+		this.registerEvent(this.app.vault.on("delete", (file) => {
+			this.views.forEach((view) => view.onVaultDelete(file));
+		}));
+		this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
+			this.views.forEach((view) => view.onVaultRename(file, oldPath));
+		}));
 	}
 
-	onunload() {
+	onunload(): void {
+		this.views.forEach((view) => {
+			void view.flushPendingSave();
+		});
+		this.app.workspace.getLeavesOfType(RETRO_SHEET_VIEW_TYPE).forEach((leaf) => leaf.detach());
 	}
 
-	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MyPluginSettings>);
+	async loadSettings(): Promise<void> {
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<RetroSheetSettings>);
 	}
 
-	async saveSettings() {
+	async saveSettings(): Promise<void> {
 		await this.saveData(this.settings);
 	}
-}
 
-class SampleModal extends Modal {
-	constructor(app: App) {
-		super(app);
+	trackView(view: RetroSheetView): void {
+		this.views.add(view);
 	}
 
-	onOpen() {
-		let {contentEl} = this;
-		contentEl.setText('Woah!');
+	untrackView(view: RetroSheetView): void {
+		this.views.delete(view);
 	}
 
-	onClose() {
-		const {contentEl} = this;
-		contentEl.empty();
+	refreshAllViews(): void {
+		this.views.forEach((view) => view.refreshFromSettings());
+	}
+
+	async createAndOpenSheet(): Promise<void> {
+		const targetFolder = this.resolveTargetFolder();
+		const filePath = this.getUniqueSheetPath(targetFolder, "New Retro Sheet");
+		const blank = createBlankRetroSheet(
+			this.settings.defaultRows,
+			this.settings.defaultCols,
+			this.settings.defaultColumnWidth,
+		);
+		const file = await this.app.vault.create(filePath, serializeRetroSheet(blank));
+		await this.openSheetInLeaf(file);
+		new Notice(`Retro Sheet created: ${file.basename}`);
+	}
+
+	private resolveTargetFolder(): string {
+		const activeFile = this.app.workspace.getActiveFile();
+		if (activeFile?.parent?.path) {
+			return activeFile.parent.path;
+		}
+		return "";
+	}
+
+	private getUniqueSheetPath(folderPath: string, baseName: string): string {
+		const prefix = folderPath ? `${folderPath}/` : "";
+		for (let i = 0; i < 1000; i++) {
+			const suffix = i === 0 ? "" : ` ${i}`;
+			const candidate = `${prefix}${baseName}${suffix}.${RETRO_SHEET_EXTENSION}`;
+			if (!this.app.vault.getAbstractFileByPath(candidate)) {
+				return candidate;
+			}
+		}
+		throw new Error("Unable to create a unique .rsheet filename.");
+	}
+
+	private async openSheetInLeaf(file: TFile): Promise<void> {
+		const leaf: WorkspaceLeaf = this.app.workspace.getLeaf(true);
+		await leaf.setViewState({
+			type: RETRO_SHEET_VIEW_TYPE,
+			state: { file: file.path },
+			active: true,
+		});
+		await this.app.workspace.revealLeaf(leaf);
+	}
+
+	private async forwardModify(file: TAbstractFile): Promise<void> {
+		for (const view of this.views) {
+			await view.onVaultModify(file);
+		}
 	}
 }
